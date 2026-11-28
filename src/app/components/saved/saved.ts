@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
+import { TribeService } from '../../services/tribe.service';
 
 export interface SavedStoryItem {
   id: string;
@@ -23,6 +24,7 @@ export interface SavedStoryItem {
 })
 export class Saved {
   readonly auth = inject(AuthService);
+  readonly tribeService = inject(TribeService);
 
   @Output() openStory = new EventEmitter<void>();
   @Output() resumeStory = new EventEmitter<void>();

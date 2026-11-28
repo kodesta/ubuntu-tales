@@ -2,7 +2,7 @@
   
   <!-- Top Hero Artwork Section -->
   <div class="player-hero-artwork">
-    <img src="assets/images/baobab_hero.jpg" alt="Wisdom of the Baobab" class="hero-cover-img">
+    <img [src]="audioService.activeStory().image" [alt]="audioService.activeStory().title" class="hero-cover-img">
     <div class="hero-gradient-overlay"></div>
 
     <!-- Navigation Header Icons -->
@@ -30,22 +30,42 @@
   <!-- Player Main Sheet / Body -->
   <main class="player-sheet">
     
+    <!-- Story Switcher Pills -->
+    <div class="player-story-switcher">
+      <button 
+        type="button" 
+        class="player-switch-pill" 
+        [class.active]="audioService.activeStoryId() === 'ananse-wisdom'"
+        (click)="selectStory('ananse-wisdom')">
+        <span class="pill-dot"></span>
+        <span class="pill-name">Anansi (Female)</span>
+      </button>
+      <button 
+        type="button" 
+        class="player-switch-pill" 
+        [class.active]="audioService.activeStoryId() === 'wisdom-baobab'"
+        (click)="selectStory('wisdom-baobab')">
+        <span class="pill-dot"></span>
+        <span class="pill-name">Baobab (Male)</span>
+      </button>
+    </div>
+
     <!-- Story Info -->
     <div class="story-info-block">
       <div class="badge-row">
-        <span class="story-tag">ORIGIN STORY · ZULU</span>
+        <span class="story-tag">{{ audioService.activeStory().category }} · {{ audioService.activeStory().tribe | uppercase }}</span>
         <span class="audio-badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
             <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
           </svg>
-          SPATIAL AUDIO
+          AUTHENTIC NARRATION
         </span>
       </div>
 
-      <h2 class="player-title">Wisdom of the Baobab</h2>
+      <h2 class="player-title">{{ audioService.activeStory().title }}</h2>
       <p class="player-excerpt">
-        Long ago, when the world was young, the Great Creator fashioned the first trees. Each was given a unique gift.
+        {{ audioService.activeStory().paragraphs[0].sentences[0].text }} {{ audioService.activeStory().paragraphs[0].sentences[1]?.text || '' }}
       </p>
     </div>
 
@@ -56,17 +76,17 @@
           type="range" 
           class="scrubber-range" 
           min="0" 
-          [max]="totalDuration()" 
-          [value]="currentTime()" 
+          [max]="audioService.duration()" 
+          [value]="audioService.currentTime()" 
           (input)="onSeek($event)" 
           aria-label="Audio scrubber"
         />
-        <div class="scrubber-fill" [style.width.%]="getProgressPercentage()"></div>
+        <div class="scrubber-fill" [style.width.%]="audioService.getProgressPercentage()"></div>
       </div>
 
       <div class="time-labels">
-        <span class="time-current">{{ formatTime(currentTime()) }}</span>
-        <span class="time-duration">{{ formatTime(totalDuration()) }}</span>
+        <span class="time-current">{{ audioService.formatTime(audioService.currentTime()) }}</span>
+        <span class="time-duration">{{ audioService.formatTime(audioService.duration()) }}</span>
       </div>
     </div>
 
@@ -74,7 +94,7 @@
     <div class="controls-row">
       <!-- Speed selector -->
       <button class="speed-toggle-btn" (click)="cycleSpeed()" aria-label="Playback speed">
-        {{ speed() }}
+        {{ audioService.playbackRate() }}
       </button>
 
       <!-- Skip backward 15s -->
@@ -86,7 +106,7 @@
 
       <!-- Main Play/Pause Button -->
       <button class="main-play-btn" (click)="togglePlay()" aria-label="Play or Pause">
-        @if (isPlaying()) {
+        @if (audioService.isPlaying()) {
           <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
             <rect x="6" y="4" width="4" height="16" rx="1"/>
             <rect x="14" y="4" width="4" height="16" rx="1"/>
@@ -105,11 +125,14 @@
         </svg>
       </button>
 
-      <!-- Sleep Timer / Loop -->
-      <button class="timer-btn" aria-label="Sleep timer">
+      <!-- Savanna soundscape loop button -->
+      <button 
+        class="timer-btn" 
+        [class.active]="audioService.soundscapeActive()" 
+        (click)="toggleSoundscape()" 
+        title="Toggle Ambient Savanna Soundscape">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
+          <path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>
         </svg>
       </button>
     </div>
@@ -121,7 +144,7 @@
           <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
           <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
         </svg>
-        <span>READ THE STORY</span>
+        <span>READ THE STORY WITH NARRATION</span>
       </button>
     </div>
 
@@ -132,15 +155,13 @@
           <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
           <line x1="12" y1="18" x2="12.01" y2="18"/>
         </svg>
-        <span>Device Audio</span>
+        <span>Audio Output: Device Speaker</span>
       </div>
 
-      <button class="soundscape-toggle" (click)="toggleSoundscape()" [class.active]="soundscapeActive()" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>
-        </svg>
-        <span>Savanna Soundscape</span>
-      </button>
+      <div class="narration-voice-pill">
+        <span class="voice-dot">●</span>
+        <span>Voice: {{ audioService.activeStory().narratorVoice }}</span>
+      </div>
     </footer>
 
   </main>

@@ -11,6 +11,17 @@
     <h1 class="brand-title">Ubuntu Tales</h1>
 
     <div class="avatar-ring" (click)="openProfile.emit()" style="cursor: pointer;" aria-label="Profile">
+      <!-- Top-Left Tribe Association Badge -->
+      @if (tribeService.activeTribeInfo()) {
+        <div 
+          class="tribe-avatar-badge" 
+          [style.backgroundColor]="tribeService.activeTribeInfo()?.badgeBg"
+          [style.color]="tribeService.activeTribeInfo()?.badgeTextColor"
+          [title]="'Active Tribe: ' + tribeService.activeTribeInfo()?.name">
+          {{ tribeService.activeTribeInfo()?.initial }}
+        </div>
+      }
+
       <div class="avatar-inner">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="#E8820B">
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
@@ -21,6 +32,19 @@
       }
     </div>
   </header>
+
+  <!-- Active Tribe Filter Indicator Banner -->
+  @if (tribeService.activeTribe()) {
+    <div class="library-tribe-banner">
+      <div class="library-tribe-tag">
+        <span class="tribe-filter-dot" [style.backgroundColor]="tribeService.activeTribeInfo()?.badgeBg"></span>
+        <span>Filtering: <strong>{{ tribeService.activeTribe() }} Lineage</strong></span>
+      </div>
+      <button class="clear-library-tribe-btn" (click)="clearTribeFilter()" type="button">
+        ✕ Show All Tribes
+      </button>
+    </div>
+  }
 
   <!-- Clean Category Tabs (Reference: stories | audio | stories by authors) -->
   <nav class="library-tabs-nav" aria-label="Library Categories">
@@ -119,24 +143,42 @@
       }
     </div>
 
+    <!-- Empty State when active tribe has 0 items in current tab -->
+    @if (currentItems().length === 0) {
+      <div class="library-empty-container">
+        <div class="library-empty-icon" [style.backgroundColor]="tribeService.activeTribeInfo()?.badgeBg">
+          {{ tribeService.activeTribeInfo()?.initial || '✦' }}
+        </div>
+        <h3 class="library-empty-title">No {{ activeTab() }} recorded</h3>
+        <p class="library-empty-text">
+          There are currently no {{ activeTab() }} found for the <strong>{{ tribeService.activeTribe() }}</strong> tribe in our archive.
+        </p>
+        <button class="library-empty-btn" (click)="clearTribeFilter()">
+          Explore All Tribes
+        </button>
+      </div>
+    }
+
     <!-- Infinite Scroll / Load More Section -->
-    <div class="infinite-scroll-footer">
-      <button 
-        type="button" 
-        class="load-more-btn" 
-        [disabled]="isLoadingMore()" 
-        (click)="loadMore()">
-        @if (isLoadingMore()) {
-          <span class="spinner-circle"></span>
-          <span>Gathering more tales...</span>
-        } @else {
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M12 5v14M5 12l7 7 7-7"/>
-          </svg>
-          <span>Scroll for more tales</span>
-        }
-      </button>
-    </div>
+    @if (currentItems().length > 0) {
+      <div class="infinite-scroll-footer">
+        <button 
+          type="button" 
+          class="load-more-btn" 
+          [disabled]="isLoadingMore()" 
+          (click)="loadMore()">
+          @if (isLoadingMore()) {
+            <span class="spinner-circle"></span>
+            <span>Gathering more tales...</span>
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+            <span>Scroll for more tales</span>
+          }
+        </button>
+      </div>
+    }
   </main>
 
   <!-- Submit Story Modal -->

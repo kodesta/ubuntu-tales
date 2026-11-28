@@ -133,6 +133,48 @@
   font-weight: 400;
 }
 
+/* General Mode Option Bar */
+.general-option-bar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+  padding: 0 20px;
+}
+
+.general-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid rgba(92, 61, 30, 0.2);
+  background-color: #FFFFFF;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5C3D1E;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.general-pill-btn:hover {
+  border-color: #E8820B;
+  background-color: #FFFDF9;
+}
+
+.general-pill-btn.active {
+  background: linear-gradient(135deg, #E8820B 0%, #D85A30 100%);
+  border-color: #D85A30;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(232, 130, 11, 0.3);
+}
+
+.general-active-check {
+  font-weight: 800;
+  margin-left: 4px;
+}
+
 /* 2-Column Tribe Grid (Organic Shape Design) */
 .tribes-grid {
   display: grid;

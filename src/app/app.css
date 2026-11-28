@@ -387,7 +387,70 @@
   font-size: 14px;
   color: #555555;
   font-weight: 500;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
+}
+
+.profile-modal-tribe-badge {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  border: 2.5px solid #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  z-index: 5;
+}
+
+.profile-tribe-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.active-tribe-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: rgba(232, 130, 11, 0.12);
+  color: #BA5112;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+}
+
+.general-tribe-pill {
+  background-color: #F0EDE6;
+  color: #5C3D1E;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+}
+
+.profile-clear-tribe-btn, .profile-pick-tribe-btn {
+  background: transparent;
+  border: 1px solid rgba(92, 61, 30, 0.25);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #A34E17;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-clear-tribe-btn:hover, .profile-pick-tribe-btn:hover {
+  background-color: rgba(163, 78, 23, 0.1);
 }
 
 .profile-stats {

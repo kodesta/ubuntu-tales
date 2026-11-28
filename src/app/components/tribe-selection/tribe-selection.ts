@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
+import { TribeService } from '../../services/tribe.service';
 
 export interface Tribe {
   id: string;
@@ -20,6 +21,7 @@ export interface Tribe {
 })
 export class TribeSelection {
   readonly auth = inject(AuthService);
+  readonly tribeService = inject(TribeService);
 
   @Output() tribeSelected = new EventEmitter<Tribe>();
   @Output() journeyOnwards = new EventEmitter<void>();
@@ -27,7 +29,7 @@ export class TribeSelection {
   @Output() openProfile = new EventEmitter<void>();
 
   searchQuery = signal<string>('');
-  selectedTribeId = signal<string>('tribes');
+  selectedTribeId = signal<string>(this.tribeService.activeTribeId() || '');
   showLowStoryPopup = signal<boolean>(false);
   pendingLowStoryTribe = signal<Tribe | null>(null);
 
@@ -55,7 +57,7 @@ export class TribeSelection {
       name: 'MAASAI',
       region: 'East Africa',
       country: 'Kenya & Tanzania',
-      storyCount: 3, // demonstrates the low-story threshold (< 5)
+      storyCount: 0, // Demonstrates empty tribe state per user request
       image: 'assets/images/tribe_portrait_1.jpg',
       blobClass: 'blob-maasai'
     },
@@ -94,6 +96,15 @@ export class TribeSelection {
       storyCount: 12,
       image: 'assets/images/mask_tonga.jpg',
       blobClass: 'blob-tonga'
+    },
+    {
+      id: 'dogon',
+      name: 'DOGON',
+      region: 'West Africa',
+      country: 'Mali',
+      storyCount: 15,
+      image: 'assets/images/mask_dogon.jpg',
+      blobClass: 'blob-dogon'
     }
   ];
 
@@ -108,29 +119,46 @@ export class TribeSelection {
   }
 
   selectTribe(tribe: Tribe) {
-    if (tribe.storyCount < 5) {
+    // If tapping already selected tribe, toggle/deselect to General
+    if (this.selectedTribeId() === tribe.id) {
+      this.clearSelection();
+      return;
+    }
+
+    if (tribe.storyCount < 1) {
       this.pendingLowStoryTribe.set(tribe);
       this.showLowStoryPopup.set(true);
       return;
     }
+
     this.applyTribeSelection(tribe);
   }
 
   applyTribeSelection(tribe: Tribe) {
     this.selectedTribeId.set(tribe.id);
+    this.tribeService.setTribe(tribe.id);
     this.tribeSelected.emit(tribe);
+    this.showLowStoryPopup.set(false);
+  }
+
+  clearSelection() {
+    this.selectedTribeId.set('');
+    this.tribeService.clearTribe();
     this.showLowStoryPopup.set(false);
   }
 
   proceedWithLowStoryTribe() {
     const tribe = this.pendingLowStoryTribe();
     if (tribe) {
-      this.applyTribeSelection(tribe);
+      this.selectedTribeId.set(tribe.id);
+      this.tribeService.setTribe(tribe.id);
+      this.tribeSelected.emit(tribe);
+      this.showLowStoryPopup.set(false);
     }
   }
 
   exploreAllTribes() {
-    this.showLowStoryPopup.set(false);
+    this.clearSelection();
     this.journeyOnwards.emit();
   }
 
@@ -140,6 +168,10 @@ export class TribeSelection {
   }
 
   onJourneyOnwards() {
+    // Ensure selected tribe in UI matches service
+    if (this.selectedTribeId()) {
+      this.tribeService.setTribe(this.selectedTribeId());
+    }
     this.journeyOnwards.emit();
   }
 }

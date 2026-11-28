@@ -79,6 +79,48 @@
   box-sizing: border-box;
 }
 
+/* Story Switcher */
+.player-story-switcher {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.player-switch-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(92, 61, 30, 0.18);
+  background-color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5C3D1E;
+  transition: all 0.2s ease;
+}
+
+.player-switch-pill .pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #B8977E;
+}
+
+.player-switch-pill.active {
+  background-color: #E8820B;
+  border-color: #E8820B;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(232, 130, 11, 0.3);
+}
+
+.player-switch-pill.active .pill-dot {
+  background-color: #FFFFFF;
+}
+
 /* Story Info */
 .story-info-block {
   text-align: center;
@@ -323,4 +365,21 @@
   border-color: #4A7C59;
   background-color: rgba(74, 124, 89, 0.12);
   color: #2D583B;
+}
+
+.narration-voice-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: rgba(232, 130, 11, 0.12);
+  color: #BA5112;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+
+.voice-dot {
+  color: #2ECC71;
+  font-size: 8px;
 }

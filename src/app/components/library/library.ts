@@ -2,6 +2,7 @@ import { Component, EventEmitter, Output, signal, computed, inject } from '@angu
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
+import { TribeService } from '../../services/tribe.service';
 
 export interface LibraryStoryItem {
   id: string;
@@ -22,6 +23,7 @@ export interface LibraryStoryItem {
 })
 export class Library {
   readonly auth = inject(AuthService);
+  readonly tribeService = inject(TribeService);
 
   @Output() openStory = new EventEmitter<LibraryStoryItem | void>();
   @Output() playAudio = new EventEmitter<LibraryStoryItem | void>();
@@ -437,19 +439,34 @@ export class Library {
   // Loading state for infinite scroll simulation
   isLoadingMore = signal<boolean>(false);
 
-  // Active items computed based on selected tab
+  // Active items computed based on selected tab and active tribe filter
   currentItems = computed(() => {
+    let rawList: LibraryStoryItem[] = [];
     switch (this.activeTab()) {
       case 'stories':
-        return this.storiesList();
+        rawList = this.storiesList();
+        break;
       case 'audio':
-        return this.audioList();
+        rawList = this.audioList();
+        break;
       case 'authors':
-        return this.authorsList();
+        rawList = this.authorsList();
+        break;
       default:
-        return this.storiesList();
+        rawList = this.storiesList();
     }
+
+    const active = this.tribeService.activeTribe();
+    if (!active) {
+      return rawList;
+    }
+
+    return rawList.filter(item => this.tribeService.matchesActiveTribe(item.tribe));
   });
+
+  clearTribeFilter() {
+    this.tribeService.clearTribe();
+  }
 
   setTab(tab: 'stories' | 'audio' | 'authors') {
     this.activeTab.set(tab);

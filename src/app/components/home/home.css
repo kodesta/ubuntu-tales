@@ -669,3 +669,140 @@
   background-color: #A3450F;
   transform: translateY(-1px);
 }
+
+/* Tribe Filter Banner on Home */
+.tribe-filter-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, rgba(232, 130, 11, 0.12) 0%, rgba(216, 90, 48, 0.08) 100%);
+  border-bottom: 1px solid rgba(232, 130, 11, 0.2);
+}
+
+.tribe-pill-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #5C3D1E;
+}
+
+.tribe-filter-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.clear-tribe-btn {
+  background: transparent;
+  border: 1px solid rgba(92, 61, 30, 0.25);
+  border-radius: var(--radius-full);
+  padding: 4px 12px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: #BA5112;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-tribe-btn:hover {
+  background-color: rgba(186, 81, 18, 0.1);
+  border-color: #BA5112;
+}
+
+/* Hero Empty Card when selected tribe has 0 stories */
+.hero-empty-card {
+  margin: 16px;
+  padding: 28px 20px;
+  background: #FFFDF9;
+  border: 1.5px dashed rgba(232, 130, 11, 0.4);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(92, 61, 30, 0.05);
+}
+
+.hero-empty-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-bottom: 12px;
+}
+
+.hero-empty-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #E8820B;
+  margin-bottom: 6px;
+}
+
+.hero-empty-title {
+  font-family: 'Lora', Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #2C1A0E;
+  margin-bottom: 8px;
+}
+
+.hero-empty-desc {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #7D6B5D;
+  max-width: 320px;
+  margin-bottom: 20px;
+}
+
+.hero-empty-btn {
+  background: linear-gradient(135deg, #E8820B 0%, #BA5112 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 10px 22px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(232, 130, 11, 0.3);
+}
+
+.empty-lineage-card {
+  padding: 18px 20px;
+  background: rgba(232, 130, 11, 0.06);
+  border-radius: var(--radius-lg);
+  border: 1px dashed rgba(232, 130, 11, 0.3);
+  text-align: center;
+}
+
+.empty-lineage-card p {
+  font-size: 13px;
+  color: #5C3D1E;
+  margin-bottom: 12px;
+}
+
+.lineage-explore-btn {
+  background-color: #E8820B;
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 8px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}

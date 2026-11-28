@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output, signal, computed, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
+import { TribeService } from '../../services/tribe.service';
 
 export interface StoryItem {
   id: string;
@@ -23,6 +24,7 @@ export interface StoryItem {
 })
 export class Home {
   readonly auth = inject(AuthService);
+  readonly tribeService = inject(TribeService);
 
   @Output() openStory = new EventEmitter<StoryItem | void>();
   @Output() openTribes = new EventEmitter<void>();
@@ -173,11 +175,36 @@ export class Home {
     }
   ];
 
+  // Stories belonging to the actively chosen tribe
+  tribeStories = computed<StoryItem[]>(() => {
+    const active = this.tribeService.activeTribe();
+    if (!active) return [];
+    return this.stories.filter(s => this.tribeService.matchesActiveTribe(s.tribe));
+  });
+
+  // Hero Story: if tribe chosen, loads that tribe's story; if none in tribe, returns null (empty hero); if no tribe chosen, returns Baobab default
+  featuredStory = computed<StoryItem | null>(() => {
+    const active = this.tribeService.activeTribe();
+    if (!active) {
+      // General contents: default to Wisdom of the Baobab
+      return this.stories.find(s => s.id === 'wisdom-baobab') || this.stories[0];
+    }
+    const matched = this.tribeStories();
+    return matched.length > 0 ? matched[0] : null;
+  });
+
+  // All stories list: filtered by active tribe if selected, and by category/search
   filteredStories = computed(() => {
     const q = this.searchQuery().toLowerCase().trim();
     const cat = this.selectedCategory().toLowerCase();
+    const active = this.tribeService.activeTribe();
 
     return this.stories.filter(story => {
+      // If a tribe is chosen, strictly filter to that tribe
+      if (active && !this.tribeService.matchesActiveTribe(story.tribe)) {
+        return false;
+      }
+
       const matchCat = cat === 'all' || story.category.toLowerCase() === cat;
       if (!q) return matchCat;
 
@@ -225,6 +252,10 @@ export class Home {
   resetAllFilters() {
     this.searchQuery.set('');
     this.selectedCategory.set('All');
+  }
+
+  clearTribeFilter() {
+    this.tribeService.clearTribe();
   }
 
   onSelectStory(story?: StoryItem) {

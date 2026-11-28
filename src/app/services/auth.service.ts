@@ -66,6 +66,19 @@ const SEED_USERS: UserProfile[] = [
     tribesExplored: 1,
     listeningTimeMins: 19,
     isOnline: true
+  },
+  {
+    id: 'user-chidi',
+    name: 'Chidi Okafor (No Tribe)',
+    email: 'chidi@ubuntutales.com',
+    password: 'password123',
+    tribe: '', // Explicitly no tribe chosen (General contents & no avatar badge)
+    clanOrLineage: 'General Reader / All Tribes',
+    role: 'Seeker',
+    talesRead: 5,
+    tribesExplored: 0,
+    listeningTimeMins: 28,
+    isOnline: true
   }
 ];
 
@@ -87,13 +100,15 @@ export class AuthService {
 
   private initUsers() {
     let savedUsers: UserProfile[] = [];
-    try {
-      const stored = localStorage.getItem(this.USERS_STORAGE_KEY);
-      if (stored) {
-        savedUsers = JSON.parse(stored);
+    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      try {
+        const stored = localStorage.getItem(this.USERS_STORAGE_KEY);
+        if (stored) {
+          savedUsers = JSON.parse(stored);
+        }
+      } catch {
+        savedUsers = [];
       }
-    } catch {
-      savedUsers = [];
     }
 
     if (!savedUsers || savedUsers.length === 0) {
@@ -103,26 +118,29 @@ export class AuthService {
     this.users.set(savedUsers);
 
     // Load active session if any, default to Kwame for immediate rich experience
-    try {
-      const activeStored = localStorage.getItem(this.CURRENT_USER_KEY);
-      if (activeStored) {
-        const user = JSON.parse(activeStored);
-        this.currentUser.set(user);
-      } else {
-        // Initial state: logged in as Kwame Asante by default
-        const defaultUser = savedUsers[0] || SEED_USERS[0];
-        this.setCurrentUser(defaultUser);
+    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      try {
+        const activeStored = localStorage.getItem(this.CURRENT_USER_KEY);
+        if (activeStored) {
+          const user = JSON.parse(activeStored);
+          this.currentUser.set(user);
+          return;
+        }
+      } catch {
+        // Fallback below
       }
-    } catch {
-      this.setCurrentUser(savedUsers[0] || SEED_USERS[0]);
     }
+    const defaultUser = savedUsers[0] || SEED_USERS[0];
+    this.setCurrentUser(defaultUser);
   }
 
   private persistUsers(usersList: UserProfile[]) {
-    try {
-      localStorage.setItem(this.USERS_STORAGE_KEY, JSON.stringify(usersList));
-    } catch (e) {
-      console.warn('Unable to persist users to localStorage', e);
+    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(this.USERS_STORAGE_KEY, JSON.stringify(usersList));
+      } catch (e) {
+        console.warn('Unable to persist users to localStorage', e);
+      }
     }
   }
 
@@ -130,17 +148,21 @@ export class AuthService {
     if (user) {
       user.isOnline = true;
       this.currentUser.set({ ...user });
-      try {
-        localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(user));
-      } catch (e) {
-        console.warn('Unable to persist session to localStorage', e);
+      if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(user));
+        } catch (e) {
+          console.warn('Unable to persist session to localStorage', e);
+        }
       }
     } else {
       this.currentUser.set(null);
-      try {
-        localStorage.removeItem(this.CURRENT_USER_KEY);
-      } catch (e) {
-        console.warn('Unable to clear session from localStorage', e);
+      if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+        try {
+          localStorage.removeItem(this.CURRENT_USER_KEY);
+        } catch (e) {
+          console.warn('Unable to clear session from localStorage', e);
+        }
       }
     }
   }
@@ -169,7 +191,7 @@ export class AuthService {
     name: string;
     email: string;
     password: string;
-    tribe: string;
+    tribe?: string;
     clanOrLineage?: string;
     role?: string;
   }): { success: boolean; message: string } {
@@ -180,16 +202,14 @@ export class AuthService {
       return { success: false, message: 'Please fill in your name, email, and password.' };
     }
 
-    if (!data.tribe || !data.tribe.trim()) {
-      return { success: false, message: 'Please select or enter your tribal or clan lineage.' };
-    }
-
     const existing = this.users().find(u => u.email.toLowerCase() === cleanEmail);
     if (existing) {
       return { success: false, message: 'An account with this email already exists. Please log in.' };
     }
 
-    const lineage = data.clanOrLineage?.trim() || `${data.tribe.trim()} Lineage`;
+    const rawTribe = (data.tribe || '').trim();
+    const cleanTribe = (rawTribe.toLowerCase() === 'none' || rawTribe.toLowerCase().includes('explore all')) ? '' : rawTribe;
+    const lineage = data.clanOrLineage?.trim() || (cleanTribe ? `${cleanTribe} Lineage` : 'General Wayfarer');
     const cleanRole = data.role?.trim() || '';
 
     const newUser: UserProfile = {
@@ -197,11 +217,11 @@ export class AuthService {
       name: cleanName,
       email: cleanEmail,
       password: data.password.trim(),
-      tribe: data.tribe.trim(),
+      tribe: cleanTribe,
       clanOrLineage: lineage,
       role: cleanRole,
       talesRead: 0,
-      tribesExplored: 1,
+      tribesExplored: cleanTribe ? 1 : 0,
       listeningTimeMins: 0,
       isOnline: true
     };

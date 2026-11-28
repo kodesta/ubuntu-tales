@@ -12,6 +12,8 @@ import { Library } from "./components/library/library";
 import { Saved } from "./components/saved/saved";
 import { Player } from "./components/player/player";
 import { AuthService, UserProfile } from "./services/auth.service";
+import { AudioService } from "./services/audio.service";
+import { TribeService } from "./services/tribe.service";
 
 @Component({
   selector: 'app-root',
@@ -34,6 +36,8 @@ import { AuthService, UserProfile } from "./services/auth.service";
 })
 export class App {
   readonly auth = inject(AuthService);
+  readonly audio = inject(AudioService);
+  readonly tribeService = inject(TribeService);
 
   protected readonly title = signal('ubuntu-tales');
   currentScreen = signal<'home' | 'onboarding' | 'read-mode' | 'tribes' | 'celebration' | 'library' | 'saved' | 'player'>('onboarding');
@@ -52,7 +56,7 @@ export class App {
   signupName = signal<string>('');
   signupEmail = signal<string>('');
   signupPassword = signal<string>('');
-  signupTribe = signal<string>('Zulu');
+  signupTribe = signal<string>('None / Explore All (General)');
   signupCustomTribe = signal<string>('');
   signupRole = signal<string>('Storyteller');
   signupError = signal<string>('');
@@ -60,22 +64,19 @@ export class App {
   toastMessage = signal<string>('');
 
   tribesList = [
-    'Zulu',
-    'Shona',
+    'None / Explore All (General)',
     'Yoruba',
+    'Zulu',
     'Ashanti',
     'Maasai',
     'Dogon',
     'San / Khoikhoi',
     'Kuba',
     'Tonga',
+    'Shona',
     'Igbo',
-    'Xhosa',
     'Mandinka',
-    'Kikuyu',
-    'Amhara',
-    'Oromo',
-    'Hausa',
+    'Swahili',
     'Other / Custom Lineage'
   ];
 
@@ -142,6 +143,12 @@ export class App {
 
     const res = this.auth.login(email, password);
     if (res.success) {
+      const user = this.auth.currentUser();
+      if (user?.tribe) {
+        this.tribeService.setTribe(user.tribe);
+      } else {
+        this.tribeService.clearTribe();
+      }
       this.closeAuthModal();
       this.showToast(res.message);
       this.isProfileOpen.set(true);
@@ -156,17 +163,13 @@ export class App {
     const email = this.signupEmail().trim();
     const password = this.signupPassword().trim();
     const selectedTribe = this.signupTribe();
-    const finalTribe = selectedTribe === 'Other / Custom Lineage' 
-      ? this.signupCustomTribe().trim() 
-      : selectedTribe;
+    const isNone = selectedTribe === 'None / Explore All (General)' || !selectedTribe;
+    const finalTribe = isNone 
+      ? '' 
+      : (selectedTribe === 'Other / Custom Lineage' ? this.signupCustomTribe().trim() : selectedTribe);
 
     if (!name || !email || !password) {
       this.signupError.set('Please fill in your name, email, and password.');
-      return;
-    }
-
-    if (!finalTribe) {
-      this.signupError.set('Please provide your tribal or clan lineage.');
       return;
     }
 
@@ -175,11 +178,16 @@ export class App {
       email,
       password,
       tribe: finalTribe,
-      clanOrLineage: `${finalTribe} Lineage`,
+      clanOrLineage: finalTribe ? `${finalTribe} Lineage` : 'General Reader / All Tribes',
       role: this.signupRole()
     });
 
     if (res.success) {
+      if (finalTribe) {
+        this.tribeService.setTribe(finalTribe);
+      } else {
+        this.tribeService.clearTribe();
+      }
       this.closeAuthModal();
       this.showToast(res.message);
       this.isProfileOpen.set(true);
@@ -195,6 +203,11 @@ export class App {
   quickLogin(user: UserProfile) {
     const res = this.auth.login(user.email, user.password || 'password123');
     if (res.success) {
+      if (user.tribe) {
+        this.tribeService.setTribe(user.tribe);
+      } else {
+        this.tribeService.clearTribe();
+      }
       this.closeAuthModal();
       this.showToast(`Logged in as ${user.name}`);
       this.isProfileOpen.set(true);
@@ -204,6 +217,7 @@ export class App {
   onLogout() {
     const userName = this.auth.currentUser()?.name || 'Friend';
     this.auth.logout();
+    this.tribeService.clearTribe();
     this.closeProfile();
     this.showToast(`Goodbye for now, ${userName}. Walk in peace.`);
   }
@@ -234,7 +248,17 @@ export class App {
     this.currentScreen.set('onboarding');
   }
 
-  goToReadMode() {
+  goToReadMode(story?: any) {
+    if (story) {
+      const id = typeof story === 'string' ? story : (story.id || '');
+      if (id.includes('ananse') || id.includes('anansi')) {
+        this.audio.setStory('ananse-wisdom');
+      } else if (id.includes('baobab')) {
+        this.audio.setStory('wisdom-baobab');
+      } else if (this.audio.stories[id]) {
+        this.audio.setStory(id);
+      }
+    }
     this.currentScreen.set('read-mode');
   }
 
@@ -257,7 +281,17 @@ export class App {
     this.activeTab.set('saved');
   }
 
-  goToPlayer() {
+  goToPlayer(story?: any) {
+    if (story) {
+      const id = typeof story === 'string' ? story : (story.id || '');
+      if (id.includes('ananse') || id.includes('anansi')) {
+        this.audio.setStory('ananse-wisdom');
+      } else if (id.includes('baobab')) {
+        this.audio.setStory('wisdom-baobab');
+      } else if (this.audio.stories[id]) {
+        this.audio.setStory(id);
+      }
+    }
     this.currentScreen.set('player');
   }
 

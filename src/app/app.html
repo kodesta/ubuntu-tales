@@ -19,8 +19,8 @@
   <app-bottom-nav [activeTab]="activeTab()" (tabChange)="onTabChange($event)" />
 } @else if (currentScreen() === 'library') {
   <app-library 
-    (openStory)="goToReadMode()" 
-    (playAudio)="goToPlayer()" 
+    (openStory)="goToReadMode($event)" 
+    (playAudio)="goToPlayer($event)" 
     (openMenu)="openDrawer()" 
     (openProfile)="openProfile()" />
   <app-bottom-nav [activeTab]="activeTab()" (tabChange)="onTabChange($event)" />
@@ -33,9 +33,9 @@
   <app-bottom-nav [activeTab]="activeTab()" (tabChange)="onTabChange($event)" />
 } @else {
   <app-home 
-    (openStory)="goToReadMode()" 
+    (openStory)="goToReadMode($event)" 
     (openTribes)="goToTribes()" 
-    (playAudio)="goToPlayer()" 
+    (playAudio)="goToPlayer($event)" 
     (openMenu)="openDrawer()" 
     (openProfile)="openProfile()" />
   <app-bottom-nav [activeTab]="activeTab()" (tabChange)="onTabChange($event)" />
@@ -69,6 +69,14 @@
         @if (auth.isLoggedIn()) {
           <div class="drawer-user-info" (click)="closeDrawer(); isProfileOpen.set(true)">
             <div class="drawer-user-avatar-box">
+              @if (tribeService.activeTribeInfo()) {
+                <div 
+                  class="tribe-avatar-badge" 
+                  [style.backgroundColor]="tribeService.activeTribeInfo()?.badgeBg"
+                  [style.color]="tribeService.activeTribeInfo()?.badgeTextColor">
+                  {{ tribeService.activeTribeInfo()?.initial }}
+                </div>
+              }
               <div class="drawer-user-avatar">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="#2C1A0E">
                   <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
@@ -187,6 +195,15 @@
       <button class="profile-close-btn" (click)="closeProfile()" aria-label="Close profile">✕</button>
       
       <div class="profile-avatar-large">
+        @if (tribeService.activeTribeInfo()) {
+          <div 
+            class="profile-modal-tribe-badge" 
+            [style.backgroundColor]="tribeService.activeTribeInfo()?.badgeBg"
+            [style.color]="tribeService.activeTribeInfo()?.badgeTextColor"
+            [title]="'Active Tribe: ' + tribeService.activeTribeInfo()?.name">
+            {{ tribeService.activeTribeInfo()?.initial }}
+          </div>
+        }
         <div class="profile-avatar-inner">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="#2C1A0E">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
@@ -204,7 +221,27 @@
       }
 
       <!-- Dynamic Tribal Lineage / Clan -->
-      <p class="profile-lineage">{{ auth.currentUser()?.clanOrLineage || (auth.currentUser()?.tribe + ' Lineage') }}</p>
+      <p class="profile-lineage">{{ auth.currentUser()?.clanOrLineage || (auth.currentUser()?.tribe ? auth.currentUser()?.tribe + ' Lineage' : 'All African Tribes') }}</p>
+
+      <!-- Tribe Filter Status in Profile -->
+      <div class="profile-tribe-status-row">
+        @if (tribeService.activeTribe()) {
+          <span class="active-tribe-pill">
+            <span class="tribe-mini-dot" [style.backgroundColor]="tribeService.activeTribeInfo()?.badgeBg"></span>
+            Lineage: <strong>{{ tribeService.activeTribe() }}</strong>
+          </span>
+          <button class="profile-clear-tribe-btn" (click)="tribeService.clearTribe()" title="Switch to General contents">
+            Switch to All Tribes
+          </button>
+        } @else {
+          <span class="general-tribe-pill">
+            🌍 General Mode (All Tribes)
+          </span>
+          <button class="profile-pick-tribe-btn" (click)="closeProfile(); goToTribes()">
+            Choose a Tribe
+          </button>
+        }
+      </div>
 
       <div class="profile-stats">
         <div class="stat-card">
@@ -370,11 +407,11 @@
             />
           </div>
 
-          <!-- Tribal / Clan / Lineage Selection (Requested by user) -->
+          <!-- Tribal / Clan / Lineage Selection (Optional - General mode supported) -->
           <div class="auth-field-group">
             <label class="auth-label">
-              Tribal / Clan / Lineage *
-              <span class="auth-field-hint">(e.g. Zulu tribe, Shona, etc.)</span>
+              Tribal / Clan Lineage
+              <span class="auth-field-hint">(Select your tribe, or 'None' for general contents)</span>
             </label>
             <select 
               class="auth-select" 
