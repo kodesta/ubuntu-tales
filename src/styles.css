@@ -58,6 +58,8 @@ body {
   line-height: 1.5;
   user-select: none;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Typography styles */

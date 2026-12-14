@@ -3,13 +3,13 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 76px;
+  height: calc(76px + env(safe-area-inset-bottom, 0px));
   background-color: #A34E17; /* Rich terracotta / burnt ochre from reference images */
   border-radius: 0;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 0 12px;
+  padding: 0 12px env(safe-area-inset-bottom, 0px) 12px;
   z-index: 1000;
   box-shadow: 0 -4px 20px rgba(163, 78, 23, 0.25);
   box-sizing: border-box;
